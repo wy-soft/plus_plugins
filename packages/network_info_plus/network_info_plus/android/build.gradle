@@ -22,7 +22,16 @@ rootProject.allprojects {
 }
 
 apply plugin: 'com.android.library'
-apply plugin: 'kotlin-android'
+
+def agpMajor = com.android.Version.ANDROID_GRADLE_PLUGIN_VERSION.tokenize('.')[0] as int
+def builtInKotlin = providers.gradleProperty('android.builtInKotlin')
+        .getOrElse(agpMajor >= 9 ? 'true' : 'false')
+        .toBoolean()
+def useBuiltInKotlin = agpMajor >= 9 && builtInKotlin
+
+if (!useBuiltInKotlin) {
+    apply plugin: 'kotlin-android'
+}
 
 android {
     compileSdk 34
@@ -34,8 +43,10 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = 17
+    if (!useBuiltInKotlin) {
+        kotlinOptions {
+            jvmTarget = 17
+        }
     }
 
     defaultConfig {
